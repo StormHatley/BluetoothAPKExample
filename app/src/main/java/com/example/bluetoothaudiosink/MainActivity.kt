@@ -18,6 +18,8 @@ import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.widget.Button
 import android.widget.EditText
@@ -30,7 +32,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import java.lang.reflect.InvocationTargetException
 import java.util.List
 
 class MainActivity : AppCompatActivity() {
@@ -44,11 +45,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvStatus: TextView
     private lateinit var progressBar: ProgressBar
 
-    // Experimental support for A2DP Sink (Standard Android doesn't expose this normally)
-    private var a2dpSinkProxy: BluetoothProfile? = null
-    // Constant for A2DP Sink Profile (usually 11 in Android source)
-    private val A2DP_SINK_PROFILE_ID = 11
-
     // Media Browser Logic (Based on AtcBluetoothMedia reference)
     private var mMediaBrowser: MediaBrowser? = null
     private var mMediaController: MediaController? = null
@@ -56,7 +52,8 @@ class MainActivity : AppCompatActivity() {
     private val BT_BROWSED_SERVICE = "com.android.bluetooth.avrcpcontroller.BluetoothMediaBrowserService"
 
     private val TAG = "BluetoothDebug"
-    private var proxyMethodNames: String = "No Proxy Connected"
+    private var isRetryingPlay = false
+    private val retryHandler = Handler(Looper.getMainLooper())
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -84,7 +81,7 @@ class MainActivity : AppCompatActivity() {
                             "Permission Missing"
                         }
                         
-                        if (deviceName != "Unknown" && deviceName != "Permission Missing") {
+                        if (deviceName != "Permission Missing" && deviceName != "Unknown") {
                              Log.d(TAG, "Device found: $deviceName [${device.address}]")
                              deviceAdapter.addDevice(device)
                         }
@@ -113,8 +110,17 @@ class MainActivity : AppCompatActivity() {
                         Log.d(TAG, "ACL Connected: ${it.name} [${it.address}]")
                         appendStatus("Connected: ${it.name}")
                         deviceAdapter.setConnected(it.address, true)
-                        // Trigger profile connection
-                        connectToDevice(it)
+                        
+                        // Stop being discoverable to others once connected
+                        setScanMode(BluetoothAdapter.SCAN_MODE_CONNECTABLE)
+                        
+                        // Force reconnection of MediaBrowser on new ACL connection
+                        Log.d(TAG, "ACL Connected - Re-initializing MediaBrowser (delayed)...")
+                        // Reset retry flag and delay connection to allow profiles to settle
+                        Handler(Looper.getMainLooper()).postDelayed({
+                            isRetryingPlay = true 
+                            connectMediaBrowser()
+                        }, 3000)
                     }
                 }
                 BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
@@ -128,6 +134,11 @@ class MainActivity : AppCompatActivity() {
                         Log.d(TAG, "ACL Disconnected: ${it.name} [${it.address}]")
                         appendStatus("Disconnected: ${it.name}")
                         deviceAdapter.setConnected(it.address, false)
+                        isRetryingPlay = false
+                        retryHandler.removeCallbacksAndMessages(null)
+                        
+                        // Re-enable discoverability when disconnected
+                        setScanMode(BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE)
                     }
                 }
                 BluetoothDevice.ACTION_BOND_STATE_CHANGED -> {
@@ -143,7 +154,8 @@ class MainActivity : AppCompatActivity() {
                         Log.d(TAG, "Bonding Complete for ${device?.name}")
                         appendStatus("Paired: ${device?.name}")
                         deviceAdapter.notifyDataSetChanged()
-                        device?.let { connectToDevice(it) }
+                        // Turn off discoverability once paired
+                        setScanMode(BluetoothAdapter.SCAN_MODE_CONNECTABLE)
                     }
                 }
             }
@@ -184,10 +196,10 @@ class MainActivity : AppCompatActivity() {
                      })
                 }
                 
-                appendStatus("AVRCP Connected")
+                appendStatus("AVRCP Ready")
                 
-                // Try to force play if connected
-                mMediaController?.transportControls?.play()
+                // Force play aggressively
+                attemptAutoPlay()
                 
             } catch (e: Exception) {
                 Log.e(TAG, "Error in onConnected", e)
@@ -206,17 +218,54 @@ class MainActivity : AppCompatActivity() {
     private val mMediaControllerCallback = object : MediaController.Callback() {
         override fun onPlaybackStateChanged(state: PlaybackState?) {
             Log.d(TAG, "PlaybackState changed: ${state?.state}")
-            // 3 = STATE_PLAYING
+            
             if (state?.state == PlaybackState.STATE_PLAYING) {
                 appendStatus("Playing Audio")
-            } else if (state?.state == PlaybackState.STATE_PAUSED) {
-                appendStatus("Audio Paused")
+                isRetryingPlay = false // Stop retrying if we succeed
+                retryHandler.removeCallbacksAndMessages(null)
+            } else if (state?.state == PlaybackState.STATE_PAUSED || state?.state == PlaybackState.STATE_STOPPED) {
+                appendStatus("Audio Paused/Stopped")
+                
+                // If we are in the retry phase (just connected), keep hitting play!
+                if (isRetryingPlay) {
+                    Log.d(TAG, "State is Paused/Stopped, but forcing Retry...")
+                    attemptAutoPlay()
+                }
             }
         }
 
         override fun onMetadataChanged(metadata: MediaMetadata?) {
             Log.d(TAG, "Metadata changed: ${metadata?.description?.title}")
         }
+    }
+    
+    private fun attemptAutoPlay() {
+        // Clear pending handler tasks to prevent accumulation
+        retryHandler.removeCallbacksAndMessages(null)
+
+        // Send play command immediately
+        if (mMediaController != null) {
+            Log.d(TAG, "Attempting Play Command via TransportControls...")
+            mMediaController?.transportControls?.play()
+        } else {
+            Log.w(TAG, "MediaController is null during auto-play attempt")
+        }
+        
+        // And schedule another check/retry if we don't get to PLAYING state
+        retryHandler.postDelayed({
+            if (isRetryingPlay) {
+                Log.d(TAG, "Retrying Play Command...")
+                mMediaController?.transportControls?.play()
+            }
+        }, 1000) // Retry every 1000ms (1s) to be less aggressive but persistent
+        
+        // Stop retrying after 15 seconds to avoid infinite loop
+        retryHandler.postDelayed({
+            if (isRetryingPlay) {
+                Log.d(TAG, "Auto-Play Retry Timeout")
+                isRetryingPlay = false
+            }
+        }, 15000)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -231,11 +280,6 @@ class MainActivity : AppCompatActivity() {
             finish()
             return
         }
-
-        getA2dpSinkProxy()
-        
-        // Initialize MediaBrowser to control AVRCP
-        connectMediaBrowser()
 
         btnScan = findViewById(R.id.btnScan)
         btnDebug = findViewById(R.id.btnDebug)
@@ -301,6 +345,44 @@ class MainActivity : AppCompatActivity() {
         }
     }
     
+    override fun onStart() {
+        super.onStart()
+        isRetryingPlay = true
+        connectMediaBrowser()
+        // Ensure discoverable on start
+        setScanMode(BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE)
+    }
+    
+    override fun onStop() {
+        super.onStop()
+        mMediaBrowser?.disconnect()
+    }
+    
+    private fun setScanMode(mode: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_ADVERTISE) != PackageManager.PERMISSION_GRANTED) {
+            return
+        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED) {
+            return
+        }
+        // Reflection required for setScanMode as it's often hidden or system-only
+        try {
+            val setScanModeMethod = bluetoothAdapter.javaClass.getMethod("setScanMode", Int::class.javaPrimitiveType)
+            setScanModeMethod.invoke(bluetoothAdapter, mode)
+            Log.d(TAG, "Set Scan Mode to: $mode")
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to set scan mode: ${e.message}")
+            // Fallback: If we can't set scan mode directly, we can try to rely on starting/stopping discovery
+            // but discovery != discoverability. 
+            // On newer Android, making device discoverable usually requires starting an Intent
+            if (mode == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) {
+                 val discoverableIntent = Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).apply {
+                     putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300)
+                 }
+                 startActivity(discoverableIntent)
+            }
+        }
+    }
+    
     private fun changeDeviceName(newName: String) {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
              Toast.makeText(this, "Permission missing for name change", Toast.LENGTH_SHORT).show()
@@ -320,7 +402,9 @@ class MainActivity : AppCompatActivity() {
     
     private fun connectMediaBrowser() {
         if (mMediaBrowser != null) {
+            Log.d(TAG, "Disconnecting existing MediaBrowser before reconnect...")
             mMediaBrowser?.disconnect()
+            mMediaBrowser = null
         }
         try {
             mMediaBrowser = MediaBrowser(
@@ -339,7 +423,7 @@ class MainActivity : AppCompatActivity() {
     private fun showDebugInfo() {
         AlertDialog.Builder(this)
             .setTitle("Debug Info")
-            .setMessage("Proxy Methods:\n$proxyMethodNames")
+            .setMessage("Ready to receive connection from Source Device.")
             .setPositiveButton("OK", null)
             .show()
     }
@@ -354,32 +438,8 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         unregisterReceiver(receiver)
-        if (a2dpSinkProxy != null) {
-            bluetoothAdapter.closeProfileProxy(A2DP_SINK_PROFILE_ID, a2dpSinkProxy)
-        }
         mMediaBrowser?.disconnect()
-    }
-
-    private fun getA2dpSinkProxy() {
-        bluetoothAdapter.getProfileProxy(this, object : BluetoothProfile.ServiceListener {
-            override fun onServiceConnected(profile: Int, proxy: BluetoothProfile?) {
-                if (profile == A2DP_SINK_PROFILE_ID) {
-                    Log.d(TAG, "A2DP Sink Profile Connected. Proxy class: ${proxy?.javaClass?.name}")
-                    a2dpSinkProxy = proxy
-                    
-                    val methods = proxy?.javaClass?.methods?.map { it.name } ?: emptyList()
-                    proxyMethodNames = methods.joinToString("\n")
-                    Log.d(TAG, "Proxy methods: $proxyMethodNames")
-                }
-            }
-
-            override fun onServiceDisconnected(profile: Int) {
-                if (profile == A2DP_SINK_PROFILE_ID) {
-                    Log.d(TAG, "A2DP Sink Profile Disconnected")
-                    a2dpSinkProxy = null
-                }
-            }
-        }, A2DP_SINK_PROFILE_ID)
+        retryHandler.removeCallbacksAndMessages(null)
     }
 
     private fun hasPermissions(): Boolean {
@@ -454,56 +514,11 @@ class MainActivity : AppCompatActivity() {
         stopScan()
         
         if (device.bondState == BluetoothDevice.BOND_BONDED) {
-             connectToDevice(device)
+             Toast.makeText(this, "Already bonded. Connect from your Phone.", Toast.LENGTH_SHORT).show()
         } else {
             Log.d(TAG, "Creating bond with ${device.name}...")
             device.createBond()
             Toast.makeText(this, "Pairing with ${device.name}...", Toast.LENGTH_SHORT).show()
         }
-    }
-
-    private fun connectToDevice(device: BluetoothDevice) {
-        appendStatus("Connecting to ${device.name}...")
-        connectToA2dpSink(device)
-    }
-
-    private fun connectToA2dpSink(device: BluetoothDevice) {
-        if (a2dpSinkProxy == null) {
-            Log.e(TAG, "A2DP Sink Proxy is null")
-            appendStatus("Sink Profile Not Supported")
-            return
-        }
-        
-        // 1. Try 'connect'
-        try {
-            val connectMethod = a2dpSinkProxy?.javaClass?.getMethod("connect", BluetoothDevice::class.java)
-            connectMethod?.isAccessible = true
-            val success = connectMethod?.invoke(a2dpSinkProxy, device) as? Boolean
-            if (success == true) {
-                appendStatus("Audio Connection Requested")
-                return
-            }
-        } catch (e: Exception) {
-             // Log.d(TAG, "connect() failed or missing", e)
-        }
-
-        // 2. Try 'setConnectionPolicy' (Newer Android equivalent of enabling profile)
-        try {
-            val setPolicyMethod = a2dpSinkProxy?.javaClass?.getMethod("setConnectionPolicy", BluetoothDevice::class.java, Int::class.javaPrimitiveType)
-            setPolicyMethod?.isAccessible = true
-            // 100 = CONNECTION_POLICY_ALLOWED
-            val success = setPolicyMethod?.invoke(a2dpSinkProxy, device, 100) as? Boolean
-            if (success == true) {
-                 Log.d(TAG, "setConnectionPolicy(ALLOWED) successful")
-                 appendStatus("Connection Policy: Allowed")
-                 return
-            } else {
-                 Log.e(TAG, "setConnectionPolicy returned false")
-            }
-        } catch (e: Exception) {
-             Log.d(TAG, "setConnectionPolicy failed", e)
-        }
-
-        appendStatus("Err: Connect/SetPolicy Failed")
     }
 }
