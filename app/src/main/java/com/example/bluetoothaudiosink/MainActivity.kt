@@ -81,7 +81,7 @@ class MainActivity : AppCompatActivity() {
                             "Permission Missing"
                         }
                         
-                        if (deviceName != "Unknown" && deviceName != "Permission Missing") {
+                        if (deviceName != "Permission Missing" && deviceName != "Unknown") {
                              Log.d(TAG, "Device found: $deviceName [${device.address}]")
                              deviceAdapter.addDevice(device)
                         }
@@ -111,11 +111,16 @@ class MainActivity : AppCompatActivity() {
                         appendStatus("Connected: ${it.name}")
                         deviceAdapter.setConnected(it.address, true)
                         
+                        // Stop being discoverable to others once connected
+                        setScanMode(BluetoothAdapter.SCAN_MODE_CONNECTABLE)
+                        
                         // Force reconnection of MediaBrowser on new ACL connection
-                        Log.d(TAG, "ACL Connected - Re-initializing MediaBrowser...")
-                        // Reset retry flag
-                        isRetryingPlay = true 
-                        connectMediaBrowser()
+                        Log.d(TAG, "ACL Connected - Re-initializing MediaBrowser (delayed)...")
+                        // Reset retry flag and delay connection to allow profiles to settle
+                        Handler(Looper.getMainLooper()).postDelayed({
+                            isRetryingPlay = true 
+                            connectMediaBrowser()
+                        }, 3000)
                     }
                 }
                 BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
@@ -131,6 +136,9 @@ class MainActivity : AppCompatActivity() {
                         deviceAdapter.setConnected(it.address, false)
                         isRetryingPlay = false
                         retryHandler.removeCallbacksAndMessages(null)
+                        
+                        // Re-enable discoverability when disconnected
+                        setScanMode(BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE)
                     }
                 }
                 BluetoothDevice.ACTION_BOND_STATE_CHANGED -> {
@@ -146,6 +154,8 @@ class MainActivity : AppCompatActivity() {
                         Log.d(TAG, "Bonding Complete for ${device?.name}")
                         appendStatus("Paired: ${device?.name}")
                         deviceAdapter.notifyDataSetChanged()
+                        // Turn off discoverability once paired
+                        setScanMode(BluetoothAdapter.SCAN_MODE_CONNECTABLE)
                     }
                 }
             }
@@ -230,8 +240,16 @@ class MainActivity : AppCompatActivity() {
     }
     
     private fun attemptAutoPlay() {
+        // Clear pending handler tasks to prevent accumulation
+        retryHandler.removeCallbacksAndMessages(null)
+
         // Send play command immediately
-        mMediaController?.transportControls?.play()
+        if (mMediaController != null) {
+            Log.d(TAG, "Attempting Play Command via TransportControls...")
+            mMediaController?.transportControls?.play()
+        } else {
+            Log.w(TAG, "MediaController is null during auto-play attempt")
+        }
         
         // And schedule another check/retry if we don't get to PLAYING state
         retryHandler.postDelayed({
@@ -239,15 +257,15 @@ class MainActivity : AppCompatActivity() {
                 Log.d(TAG, "Retrying Play Command...")
                 mMediaController?.transportControls?.play()
             }
-        }, 500) // Retry every 500ms
+        }, 1000) // Retry every 1000ms (1s) to be less aggressive but persistent
         
-        // Stop retrying after 5 seconds to avoid infinite loop if user really wants to pause
+        // Stop retrying after 15 seconds to avoid infinite loop
         retryHandler.postDelayed({
             if (isRetryingPlay) {
                 Log.d(TAG, "Auto-Play Retry Timeout")
                 isRetryingPlay = false
             }
-        }, 5000)
+        }, 15000)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -329,12 +347,40 @@ class MainActivity : AppCompatActivity() {
     
     override fun onStart() {
         super.onStart()
+        isRetryingPlay = true
         connectMediaBrowser()
+        // Ensure discoverable on start
+        setScanMode(BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE)
     }
     
     override fun onStop() {
         super.onStop()
         mMediaBrowser?.disconnect()
+    }
+    
+    private fun setScanMode(mode: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_ADVERTISE) != PackageManager.PERMISSION_GRANTED) {
+            return
+        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED) {
+            return
+        }
+        // Reflection required for setScanMode as it's often hidden or system-only
+        try {
+            val setScanModeMethod = bluetoothAdapter.javaClass.getMethod("setScanMode", Int::class.javaPrimitiveType)
+            setScanModeMethod.invoke(bluetoothAdapter, mode)
+            Log.d(TAG, "Set Scan Mode to: $mode")
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to set scan mode: ${e.message}")
+            // Fallback: If we can't set scan mode directly, we can try to rely on starting/stopping discovery
+            // but discovery != discoverability. 
+            // On newer Android, making device discoverable usually requires starting an Intent
+            if (mode == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) {
+                 val discoverableIntent = Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).apply {
+                     putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300)
+                 }
+                 startActivity(discoverableIntent)
+            }
+        }
     }
     
     private fun changeDeviceName(newName: String) {
