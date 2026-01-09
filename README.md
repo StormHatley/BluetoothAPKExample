@@ -16,3 +16,8 @@ This is a simple Android application designed to scan for Bluetooth devices, lis
 1. Open this project in Android Studio.
 2. Sync Project with Gradle Files.
 3. Build & Run on an Android Device (Emulator may not support Bluetooth).
+
+or
+
+## APK
+available @ app/build/outputs/apk/debug
