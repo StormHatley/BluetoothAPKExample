@@ -1,0 +1,4 @@
+#Fri Jan 09 11:09:43 EST 2026
+base.0=/Users/stormhatley/BluetoothAPK/app/build/intermediates/dex/debugAndroidTest/mergeProjectDexDebugAndroidTest/0/classes.dex
+path.0=0/classes.dex
+renamed.0=classes.dex

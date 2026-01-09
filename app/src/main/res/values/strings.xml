@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Bluetooth Audio Sink</string>
+    <string name="btn_scan">Scan for Devices</string>
+    <string name="btn_stop_scan">Stop Scan</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_scanning">Scanning...</string>
+    <string name="status_connecting">Connecting...</string>
+    <string name="status_connected">Connected</string>
+    <string name="permission_rationale">This app needs Bluetooth permissions to scan and connect to devices.</string>
+    <string name="grant_permission">Grant</string>
+    <string name="no_devices_found">No devices found</string>
+    <string name="unknown_device">Unknown Device</string>
+</resources>

@@ -1,0 +1,4 @@
+com.example.bluetoothaudiosink.test.app-androidTest-0 /Users/stormhatley/BluetoothAPK/app/build/generated/res/resValues/androidTest/debug
+com.example.bluetoothaudiosink.test.app-mergeDebugAndroidTestResources-1 /Users/stormhatley/BluetoothAPK/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
+com.example.bluetoothaudiosink.test.app-mergeDebugAndroidTestResources-2 /Users/stormhatley/BluetoothAPK/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
+com.example.bluetoothaudiosink.test.app-debugAndroidTest-3 /Users/stormhatley/BluetoothAPK/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources

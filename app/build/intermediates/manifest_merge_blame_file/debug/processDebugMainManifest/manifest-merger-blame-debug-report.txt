@@ -1,0 +1,162 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.example.bluetoothaudiosink"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="34" />
+10
+11    <!-- Legacy permissions -->
+12    <uses-permission
+12-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:6:5-7:38
+13        android:name="android.permission.BLUETOOTH"
+13-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:6:22-65
+14        android:maxSdkVersion="30" />
+14-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:7:9-35
+15    <uses-permission
+15-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:8:5-9:38
+16        android:name="android.permission.BLUETOOTH_ADMIN"
+16-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:8:22-71
+17        android:maxSdkVersion="30" />
+17-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:9:9-35
+18
+19    <!-- Location needed for legacy scanning AND sometimes 12+ depending on target SDK logic -->
+20    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+20-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:12:5-79
+20-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:12:22-76
+21    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+21-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:13:5-81
+21-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:13:22-78
+22
+23    <!-- Android 12+ permissions -->
+24    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+24-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:16:5-73
+24-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:16:22-70
+25    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+25-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:17:5-76
+25-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:17:22-73
+26    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+26-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:18:5-78
+26-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:18:22-75
+27
+28    <permission
+28-->[androidx.core:core:1.12.0] /Users/stormhatley/.gradle/caches/8.12/transforms/70befc9c16dd9e301c153021ec73a9fd/transformed/core-1.12.0/AndroidManifest.xml:22:5-24:47
+29        android:name="com.example.bluetoothaudiosink.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+29-->[androidx.core:core:1.12.0] /Users/stormhatley/.gradle/caches/8.12/transforms/70befc9c16dd9e301c153021ec73a9fd/transformed/core-1.12.0/AndroidManifest.xml:23:9-81
+30        android:protectionLevel="signature" />
+30-->[androidx.core:core:1.12.0] /Users/stormhatley/.gradle/caches/8.12/transforms/70befc9c16dd9e301c153021ec73a9fd/transformed/core-1.12.0/AndroidManifest.xml:24:9-44
+31
+32    <uses-permission android:name="com.example.bluetoothaudiosink.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+32-->[androidx.core:core:1.12.0] /Users/stormhatley/.gradle/caches/8.12/transforms/70befc9c16dd9e301c153021ec73a9fd/transformed/core-1.12.0/AndroidManifest.xml:26:5-97
+32-->[androidx.core:core:1.12.0] /Users/stormhatley/.gradle/caches/8.12/transforms/70befc9c16dd9e301c153021ec73a9fd/transformed/core-1.12.0/AndroidManifest.xml:26:22-94
+33
+34    <application
+34-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:20:5-39:19
+35        android:allowBackup="true"
+35-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:21:9-35
+36        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+36-->[androidx.core:core:1.12.0] /Users/stormhatley/.gradle/caches/8.12/transforms/70befc9c16dd9e301c153021ec73a9fd/transformed/core-1.12.0/AndroidManifest.xml:28:18-86
+37        android:dataExtractionRules="@xml/data_extraction_rules"
+37-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:22:9-65
+38        android:debuggable="true"
+39        android:extractNativeLibs="false"
+40        android:fullBackupContent="@xml/backup_rules"
+40-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:23:9-54
+41        android:icon="@drawable/ic_launcher"
+41-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:24:9-45
+42        android:label="Bluetooth Audio Sink"
+42-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:25:9-45
+43        android:roundIcon="@drawable/ic_launcher"
+43-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:26:9-50
+44        android:supportsRtl="true"
+44-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:27:9-35
+45        android:theme="@style/Theme.BluetoothAudioSink" >
+45-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:28:9-56
+46        <activity
+46-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:31:9-38:20
+47            android:name="com.example.bluetoothaudiosink.MainActivity"
+47-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:32:13-41
+48            android:exported="true" >
+48-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:33:13-36
+49            <intent-filter>
+49-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:34:13-37:29
+50                <action android:name="android.intent.action.MAIN" />
+50-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:35:17-69
+50-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:35:25-66
+51
+52                <category android:name="android.intent.category.LAUNCHER" />
+52-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:36:17-77
+52-->/Users/stormhatley/BluetoothAPK/app/src/main/AndroidManifest.xml:36:27-74
+53            </intent-filter>
+54        </activity>
+55
+56        <provider
+56-->[androidx.emoji2:emoji2:1.2.0] /Users/stormhatley/.gradle/caches/8.12/transforms/ddcbbeb9954fe338f58a675e2f620854/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:24:9-32:20
+57            android:name="androidx.startup.InitializationProvider"
+57-->[androidx.emoji2:emoji2:1.2.0] /Users/stormhatley/.gradle/caches/8.12/transforms/ddcbbeb9954fe338f58a675e2f620854/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:25:13-67
+58            android:authorities="com.example.bluetoothaudiosink.androidx-startup"
+58-->[androidx.emoji2:emoji2:1.2.0] /Users/stormhatley/.gradle/caches/8.12/transforms/ddcbbeb9954fe338f58a675e2f620854/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:26:13-68
+59            android:exported="false" >
+59-->[androidx.emoji2:emoji2:1.2.0] /Users/stormhatley/.gradle/caches/8.12/transforms/ddcbbeb9954fe338f58a675e2f620854/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:27:13-37
+60            <meta-data
+60-->[androidx.emoji2:emoji2:1.2.0] /Users/stormhatley/.gradle/caches/8.12/transforms/ddcbbeb9954fe338f58a675e2f620854/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:29:13-31:52
+61                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+61-->[androidx.emoji2:emoji2:1.2.0] /Users/stormhatley/.gradle/caches/8.12/transforms/ddcbbeb9954fe338f58a675e2f620854/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:30:17-75
+62                android:value="androidx.startup" />
+62-->[androidx.emoji2:emoji2:1.2.0] /Users/stormhatley/.gradle/caches/8.12/transforms/ddcbbeb9954fe338f58a675e2f620854/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:31:17-49
+63            <meta-data
+63-->[androidx.lifecycle:lifecycle-process:2.6.1] /Users/stormhatley/.gradle/caches/8.12/transforms/c538498258a85bc1daf0b658659a2d6b/transformed/jetified-lifecycle-process-2.6.1/AndroidManifest.xml:29:13-31:52
+64                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+64-->[androidx.lifecycle:lifecycle-process:2.6.1] /Users/stormhatley/.gradle/caches/8.12/transforms/c538498258a85bc1daf0b658659a2d6b/transformed/jetified-lifecycle-process-2.6.1/AndroidManifest.xml:30:17-78
+65                android:value="androidx.startup" />
+65-->[androidx.lifecycle:lifecycle-process:2.6.1] /Users/stormhatley/.gradle/caches/8.12/transforms/c538498258a85bc1daf0b658659a2d6b/transformed/jetified-lifecycle-process-2.6.1/AndroidManifest.xml:31:17-49
+66            <meta-data
+66-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:29:13-31:52
+67                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+67-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:30:17-85
+68                android:value="androidx.startup" />
+68-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:31:17-49
+69        </provider>
+70
+71        <receiver
+71-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:34:9-52:20
+72            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+72-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:35:13-76
+73            android:directBootAware="false"
+73-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:36:13-44
+74            android:enabled="true"
+74-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:37:13-35
+75            android:exported="true"
+75-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:38:13-36
+76            android:permission="android.permission.DUMP" >
+76-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:39:13-57
+77            <intent-filter>
+77-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:40:13-42:29
+78                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+78-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:41:17-91
+78-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:41:25-88
+79            </intent-filter>
+80            <intent-filter>
+80-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:43:13-45:29
+81                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+81-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:44:17-85
+81-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:44:25-82
+82            </intent-filter>
+83            <intent-filter>
+83-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:46:13-48:29
+84                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+84-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:47:17-88
+84-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:47:25-85
+85            </intent-filter>
+86            <intent-filter>
+86-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:49:13-51:29
+87                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+87-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:50:17-95
+87-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/stormhatley/.gradle/caches/8.12/transforms/12620b783349a899dee872db977252bf/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:50:25-92
+88            </intent-filter>
+89        </receiver>
+90    </application>
+91
+92</manifest>
